@@ -1,0 +1,1029 @@
+{
+  "name": "excer 1",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "ROOM  NUMBER ASSIGNER",
+        "formDescription": "YOU WILL GET UR ROOM NUMBER BASED ON UR ROLL NUMBER ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "NAME "
+            },
+            {
+              "fieldLabel": "ROLL NUMBER ",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "DEPARTMENT",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "CSE"
+                  },
+                  {
+                    "option": "EEE"
+                  },
+                  {
+                    "option": "ECE"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "GMAIL",
+              "fieldType": "email"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -1184,
+        -336
+      ],
+      "id": "62ea32cb-3705-4dbe-b47b-8537e00aac4a",
+      "name": "On form submission",
+      "webhookId": "30eb470e-d237-4fa6-9e3b-9f68c3d310fd"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1cewLnZQk4AZNFduqcdDIhMQW8V26mna2g4vkUuBDOJg",
+          "mode": "list",
+          "cachedResultName": "ROOM NUMBER ASSIGNER ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cewLnZQk4AZNFduqcdDIhMQW8V26mna2g4vkUuBDOJg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "ROOM ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cewLnZQk4AZNFduqcdDIhMQW8V26mna2g4vkUuBDOJg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "NAME ": "={{ $json[\"NAME \"] }}",
+            "ROLL NUMBER ": "={{ $json[\"ROLL NUMBER \"] }}",
+            " DEPT ": "={{ $json.DEPARTMENT }}",
+            "GMAIL": "={{ $json.GMAIL }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "NAME ",
+              "displayName": "NAME ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ROLL NUMBER ",
+              "displayName": "ROLL NUMBER ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": " DEPT ",
+              "displayName": " DEPT ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "GMAIL",
+              "displayName": "GMAIL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -864,
+        -352
+      ],
+      "id": "97dfdc3c-7bb8-4515-af18-a91ecff6c278",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rUEi5OMRaWeRjjKu",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        -1584,
+        528
+      ],
+      "id": "645de0f1-62f3-496b-9800-1eecbea9470f",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.GMAIL }}",
+        "subject": "=Examination Room Allotment",
+        "message": "={{ (() => {\n  const get = (name) => {\n    const key = Object.keys($json).find(\n      k => k.trim().toUpperCase() === name.toUpperCase()\n    );\n    return key ? $json[key] : \"\";\n  };\n\n  const instructions = get(\"INTRSUCTINS\");\n\n  return `\n  <html>\n  <body style=\"font-family:Arial,sans-serif;color:#222;line-height:1.6;\">\n\n  <h2 style=\"color:#174ea6;\">EXAMINATION ROOM ALLOTMENT</h2>\n\n  <p>Dear ${get(\"NAME\")},</p>\n  <p>Your examination room has been successfully allotted.</p>\n\n  <h3>STUDENT DETAILS</h3>\n  <b>Name:</b> ${get(\"NAME\")}<br>\n  <b>Roll Number:</b> ${get(\"ROLL NUMBER\")}<br>\n  <b>Department:</b> ${get(\"DEPT\")}<br>\n\n  <h3>EXAMINATION DETAILS</h3>\n  <b>Allotted Room:</b> ${get(\"ROOM\")}<br>\n  <b>Exam Date:</b> ${get(\"EXAM DATE\")}<br>\n  <b>Exam Time:</b> ${get(\"EXAM TIME\")}<br>\n  <b>Reporting Time:</b> ${get(\"REPORT TIME\")}<br>\n\n  <h3>REQUIRED EQUIPMENT</h3>\n  <p>${get(\"REQ EQUIP\")}</p>\n\n  <h3>EXAMINATION INSTRUCTIONS</h3>\n  <ol>\n  ${(Array.isArray(instructions) ? instructions : []).map(i => `<li>${i}</li>`).join(\"\")}\n  </ol>\n\n  <p><b>Please read all details carefully and follow every instruction strictly.</b></p>\n\n  <hr>\n  <p>Best Regards,<br><b>Examination Management System</b></p>\n\n  </body>\n  </html>`;\n})() }}\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        848,
+        -1168
+      ],
+      "id": "c1a0184f-4689-4071-bbd0-89e6419ffbc7",
+      "name": "Send a message",
+      "webhookId": "e09efdb8-8b76-4bae-803e-8915faefbe68",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "AyjAPE6M0N1zAXkY",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nconst examInstructions = [\n  \"Students must report to the examination centre by 8:30 AM.\",\n  \"Late arrivals will require examination superintendent authorization and may not be permitted.\",\n  \"Every student must carry a valid college identity card.\",\n  \"Students must occupy only their allotted examination room and assigned seat.\",\n  \"Mobile phones, smartwatches, Bluetooth devices and unauthorized electronic gadgets are strictly prohibited.\",\n  \"Copying, malpractice, impersonation and communication with other students are strictly prohibited.\",\n  \"Students must follow all instructions issued by the invigilators and examination authorities.\",\n  \"No student is permitted to leave the examination hall without authorization.\",\n  \"Students must bring all department-specific equipment mentioned in this notification.\",\n  \"Students must maintain discipline, silence and proper examination hall decorum.\"\n];\n\nfor (const [index, item] of $input.all().entries()) {\n\n  const roll = Number(item.json[\"ROLL NUMBER \"]);\n\n  const department = String(\n    item.json[\" DEPT \"] ?? item.json.DEPARTMENT ?? \"\"\n  ).trim().toUpperCase();\n\n  // ROOM ALLOCATION\n  let room;\n\n  if (Number.isInteger(roll) && roll >= 0 && roll < 30) {\n    room = \"ROOM NUMBER 1\";\n  } else if (Number.isInteger(roll) && roll >= 30 && roll < 50) {\n    room = \"ROOM NUMBER 2\";\n  } else if (Number.isInteger(roll) && roll >= 50) {\n    room = \"ROOM NUMBER 3\";\n  } else {\n    throw new Error(\"Invalid roll number\");\n  }\n\n  // DEPARTMENT-WISE EXAMINATION DETAILS\n  let examDate;\n  let equipment;\n\n  if (department === \"CSE\") {\n    examDate = \"10 January 2027\";\n    equipment = \"Laptop\";\n  } \n  else if (department === \"EEE\") {\n    examDate = \"10 February 2027\";\n    equipment = \"Electrical insulating gloves and tool kit\";\n  } \n  else if (department === \"ECE\") {\n    examDate = \"10 March 2027\";\n    equipment = \"Laptop, electrical insulating gloves and tool kit\";\n  } \n  else {\n    throw new Error(\"Invalid department: \" + department);\n  }\n\n  results.push({\n    json: {\n      ...item.json,\n\n      ROOM: room,\n      DEPARTMENT: department,\n\n      EXAM_DATE: examDate,\n      EXAM_TIME: \"9:00 AM to 12:00 PM\",\n      REPORTING_TIME: \"8:30 AM\",\n\n      REQUIRED_EQUIPMENT: equipment,\n\n      EXAM_INSTRUCTIONS: examInstructions\n    },\n    pairedItem: { item: index }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -528,
+        -352
+      ],
+      "id": "cb71328e-f320-46d1-94ee-ccfab0c4b508",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3403b186-dea2-4b69-869a-212e78b98d31",
+              "leftValue": "={{ $json[\"ROOM NUM\"] }}",
+              "rightValue": "ROOM NUMBER 1",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -48,
+        -784
+      ],
+      "id": "f51bdc16-2941-4853-bddb-5ed5b2c78d6e",
+      "name": "ROOM 1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "75e75a83-558a-4105-bc6a-77bdf5222d1a",
+              "leftValue": "={{ $json['ROOM NUM'] }}",
+              "rightValue": "ROOM NUMBER 2",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -48,
+        -384
+      ],
+      "id": "93d12453-cbcf-47b3-874f-26ddc9e84f61",
+      "name": "ROOM 2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "45d6e6cb-e86f-4bd6-905e-7243c5c4b05d",
+              "leftValue": "={{ $json['ROOM NUM'] }}",
+              "rightValue": "ROOM NUMBER 3",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -32,
+        16
+      ],
+      "id": "962db8b7-9ec2-4005-87ba-91262dac8221",
+      "name": "ROOM 3"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1cewLnZQk4AZNFduqcdDIhMQW8V26mna2g4vkUuBDOJg",
+          "mode": "list",
+          "cachedResultName": "ROOM NUMBER ASSIGNER ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cewLnZQk4AZNFduqcdDIhMQW8V26mna2g4vkUuBDOJg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 567930172,
+          "mode": "list",
+          "cachedResultName": "ROOM 2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cewLnZQk4AZNFduqcdDIhMQW8V26mna2g4vkUuBDOJg/edit#gid=567930172"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "NAME ": "={{ $json[\"NAME \"] }}",
+            " ROLL NUMBER": "={{ $json[\"ROLL NUMBER \"] }}",
+            "DEPT": "={{ $json.DEPARTMENT }}",
+            "GMAIL": "={{ $json.GMAIL }}",
+            "EXAM TIME ": "={{ $('Code in JavaScript').item.json.EXAM_TIME }}",
+            "EXAM DATE": "={{ $('Code in JavaScript').item.json.EXAM_DATE }}",
+            "REPORT TIME": "={{ $('Code in JavaScript').item.json.REPORTING_TIME }}",
+            "REQ EQUIP": "={{ $('Code in JavaScript').item.json.REQUIRED_EQUIPMENT }}",
+            "INTSRUCTIONS": "={{ $('Code in JavaScript').item.json.EXAM_INSTRUCTIONS }}",
+            "ROOM": "={{ $json.ROOM }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "NAME ",
+              "displayName": "NAME ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": " ROLL NUMBER",
+              "displayName": " ROLL NUMBER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DEPT",
+              "displayName": "DEPT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "GMAIL",
+              "displayName": "GMAIL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ROOM",
+              "displayName": "ROOM",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "EXAM DATE",
+              "displayName": "EXAM DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "EXAM TIME ",
+              "displayName": "EXAM TIME ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "REPORT TIME",
+              "displayName": "REPORT TIME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "REQ EQUIP",
+              "displayName": "REQ EQUIP",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "INTSRUCTIONS",
+              "displayName": "INTSRUCTIONS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        288,
+        -480
+      ],
+      "id": "de665550-b066-4e8b-accc-7d04fc21817d",
+      "name": "ROOM TWO",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rUEi5OMRaWeRjjKu",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1cewLnZQk4AZNFduqcdDIhMQW8V26mna2g4vkUuBDOJg",
+          "mode": "list",
+          "cachedResultName": "ROOM NUMBER ASSIGNER ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cewLnZQk4AZNFduqcdDIhMQW8V26mna2g4vkUuBDOJg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 426094208,
+          "mode": "list",
+          "cachedResultName": "ROOM 3",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cewLnZQk4AZNFduqcdDIhMQW8V26mna2g4vkUuBDOJg/edit#gid=426094208"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "NAME ": "={{ $json[\"NAME \"] }}",
+            "ROLL NUMBER ": "={{ $json[\"ROLL NUMBER \"] }}",
+            "GMAIL": "={{ $json.GMAIL }}",
+            " EXAM DATE": "={{ $('Code in JavaScript').item.json.EXAM_DATE }}",
+            "EXAM TIME": "={{ $('Code in JavaScript').item.json.EXAM_TIME }}",
+            "REQ EQUIP": "={{ $('Code in JavaScript').item.json.REQUIRED_EQUIPMENT }}",
+            "REPORT TIME": "={{ $('Code in JavaScript').item.json.REPORTING_TIME }}",
+            "INTSRUCTIONS": "={{ $('Code in JavaScript').item.json.EXAM_INSTRUCTIONS }}",
+            " DEPT ": "={{ $('On form submission').item.json.DEPARTMENT }}",
+            "ROOM": "={{ $('Code in JavaScript').item.json.ROOM }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "NAME ",
+              "displayName": "NAME ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ROLL NUMBER ",
+              "displayName": "ROLL NUMBER ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": " DEPT ",
+              "displayName": " DEPT ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "GMAIL",
+              "displayName": "GMAIL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ROOM",
+              "displayName": "ROOM",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": " EXAM DATE",
+              "displayName": " EXAM DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "EXAM TIME",
+              "displayName": "EXAM TIME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "REPORT TIME",
+              "displayName": "REPORT TIME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "REQ EQUIP",
+              "displayName": "REQ EQUIP",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "INTSRUCTIONS",
+              "displayName": "INTSRUCTIONS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        304,
+        -144
+      ],
+      "id": "9bd54fe6-b6cf-4271-8203-989d8a600eb5",
+      "name": "ROOM THREE",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rUEi5OMRaWeRjjKu",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.GMAIL }}",
+        "subject": "=Examination Room Allotment",
+        "message": "={{ (() => {\n  const get = (name) => {\n    const key = Object.keys($json).find(\n      k => k.trim().toUpperCase() === name.toUpperCase()\n    );\n    return key ? $json[key] : \"\";\n  };\n\n  const instructions = get(\"INTRSUCTINS\");\n\n  return `\n  <html>\n  <body style=\"font-family:Arial,sans-serif;color:#222;line-height:1.6;\">\n\n  <h2 style=\"color:#174ea6;\">EXAMINATION ROOM ALLOTMENT</h2>\n\n  <p>Dear ${get(\"NAME\")},</p>\n  <p>Your examination room has been successfully allotted.</p>\n\n  <h3>STUDENT DETAILS</h3>\n  <b>Name:</b> ${get(\"NAME\")}<br>\n  <b>Roll Number:</b> ${get(\"ROLL NUMBER\")}<br>\n  <b>Department:</b> ${get(\"DEPT\")}<br>\n\n  <h3>EXAMINATION DETAILS</h3>\n  <b>Allotted Room:</b> ${get(\"ROOM\")}<br>\n  <b>Exam Date:</b> ${get(\"EXAM DATE\")}<br>\n  <b>Exam Time:</b> ${get(\"EXAM TIME\")}<br>\n  <b>Reporting Time:</b> ${get(\"REPORT TIME\")}<br>\n\n  <h3>REQUIRED EQUIPMENT</h3>\n  <p>${get(\"REQ EQUIP\")}</p>\n\n  <h3>EXAMINATION INSTRUCTIONS</h3>\n  <ol>\n  ${(Array.isArray(instructions) ? instructions : []).map(i => `<li>${i}</li>`).join(\"\")}\n  </ol>\n\n  <p><b>Please read all details carefully and follow every instruction strictly.</b></p>\n\n  <hr>\n  <p>Best Regards,<br><b>Examination Management System</b></p>\n\n  </body>\n  </html>`;\n})() }}\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        880,
+        -400
+      ],
+      "id": "e2eed839-b4e7-4674-aba7-a5d5a2e95443",
+      "name": "Send a message1",
+      "webhookId": "763c4abe-2204-46bf-b6cd-7bda6802ce65",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "AyjAPE6M0N1zAXkY",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.GMAIL }}",
+        "subject": "=Examination Room Allotment",
+        "message": "={{ (() => {\n  const get = (name) => {\n    const key = Object.keys($json).find(\n      k => k.trim().toUpperCase() === name.toUpperCase()\n    );\n    return key ? $json[key] : \"\";\n  };\n\n  const instructions = get(\"INTRSUCTINS\");\n\n  return `\n  <html>\n  <body style=\"font-family:Arial,sans-serif;color:#222;line-height:1.6;\">\n\n  <h2 style=\"color:#174ea6;\">EXAMINATION ROOM ALLOTMENT</h2>\n\n  <p>Dear ${get(\"NAME\")},</p>\n  <p>Your examination room has been successfully allotted.</p>\n\n  <h3>STUDENT DETAILS</h3>\n  <b>Name:</b> ${get(\"NAME\")}<br>\n  <b>Roll Number:</b> ${get(\"ROLL NUMBER\")}<br>\n  <b>Department:</b> ${get(\"DEPT\")}<br>\n\n  <h3>EXAMINATION DETAILS</h3>\n  <b>Allotted Room:</b> ${get(\"ROOM\")}<br>\n  <b>Exam Date:</b> ${get(\"EXAM DATE\")}<br>\n  <b>Exam Time:</b> ${get(\"EXAM TIME\")}<br>\n  <b>Reporting Time:</b> ${get(\"REPORT TIME\")}<br>\n\n  <h3>REQUIRED EQUIPMENT</h3>\n  <p>${get(\"REQ EQUIP\")}</p>\n\n  <h3>EXAMINATION INSTRUCTIONS</h3>\n  <ol>\n  ${(Array.isArray(instructions) ? instructions : []).map(i => `<li>${i}</li>`).join(\"\")}\n  </ol>\n\n  <p><b>Please read all details carefully and follow every instruction strictly.</b></p>\n\n  <hr>\n  <p>Best Regards,<br><b>Examination Management System</b></p>\n\n  </body>\n  </html>`;\n})() }}\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        192
+      ],
+      "id": "0520f2f1-9912-4454-9e96-c9383162f9d8",
+      "name": "Send a message2",
+      "webhookId": "862bbb14-8b56-4b9b-8843-58629ef63b9b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "AyjAPE6M0N1zAXkY",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "exam_room_allocations",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "STUDENT NAME",
+              "fieldValue": "={{ $json['NAME '] }}"
+            },
+            {
+              "fieldId": "ROLL NUMBER",
+              "fieldValue": "={{ $json['ROLL NUMBER '] }}"
+            },
+            {
+              "fieldId": "DEPARTEMENT",
+              "fieldValue": "={{ $json[' DEPT '] }}"
+            },
+            {
+              "fieldId": "GMAIL",
+              "fieldValue": "={{ $json.GMAIL }}"
+            },
+            {
+              "fieldId": "ROOM NUM",
+              "fieldValue": "={{ $json.ROOM }}"
+            },
+            {
+              "fieldId": "EXAM DATE",
+              "fieldValue": "={{ $json.EXAM_DATE }}"
+            },
+            {
+              "fieldId": "EXAM TIME",
+              "fieldValue": "={{ $json.EXAM_TIME }}"
+            },
+            {
+              "fieldId": "REPORT TIME",
+              "fieldValue": "={{ $json.REPORTING_TIME }}"
+            },
+            {
+              "fieldId": "REQUIRE EQUIP",
+              "fieldValue": "={{ $json.REQUIRED_EQUIPMENT }}"
+            },
+            {
+              "fieldId": "INSTSTRUCTIONS",
+              "fieldValue": "={{ $json.EXAM_INSTRUCTIONS }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        -368
+      ],
+      "id": "19a847db-c48d-4095-8b15-1011426bab6e",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "EG3dGyIbtyBJW00w",
+          "name": "Supabase account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1cewLnZQk4AZNFduqcdDIhMQW8V26mna2g4vkUuBDOJg",
+          "mode": "list",
+          "cachedResultName": "ROOM NUMBER ASSIGNER ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cewLnZQk4AZNFduqcdDIhMQW8V26mna2g4vkUuBDOJg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1213706790,
+          "mode": "list",
+          "cachedResultName": "ROOM 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cewLnZQk4AZNFduqcdDIhMQW8V26mna2g4vkUuBDOJg/edit#gid=1213706790"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "NAME ": "={{ $json['STUDENT NAME'] }}",
+            "ROLL NUMBER ": "={{ $json['ROLL NUMBER'] }}",
+            "DEPT ": "={{ $json.DEPARTEMENT }}",
+            "GMAIL": "={{ $json.GMAIL }}",
+            "EXAM DATE": "={{ $json['EXAM DATE'] }}",
+            "REPORT TIME ": "={{ $json['EXAM TIME'] }}",
+            "INTRSUCTINS": "={{ $json.INSTSTRUCTIONS }}",
+            "REQ EQUIP": "={{ $json['REQUIRE EQUIP'] }}",
+            "EXAM TIME ": "={{ $json['EXAM DATE'] }}",
+            "ROOM": "={{ $('Code in JavaScript').item.json.ROOM }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "NAME ",
+              "displayName": "NAME ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ROLL NUMBER ",
+              "displayName": "ROLL NUMBER ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DEPT ",
+              "displayName": "DEPT ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "GMAIL",
+              "displayName": "GMAIL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ROOM",
+              "displayName": "ROOM",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "EXAM DATE",
+              "displayName": "EXAM DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "EXAM TIME ",
+              "displayName": "EXAM TIME ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "REPORT TIME ",
+              "displayName": "REPORT TIME ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "REQ EQUIP",
+              "displayName": "REQ EQUIP",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "INTRSUCTINS",
+              "displayName": "INTRSUCTINS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        336,
+        -736
+      ],
+      "id": "2dcff299-486f-4508-892d-a36dfa8b698f",
+      "name": "ROOM ONE",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rUEi5OMRaWeRjjKu",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ROOM 1": {
+      "main": [
+        [
+          {
+            "node": "ROOM ONE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "ROOM 2": {
+      "main": [
+        [
+          {
+            "node": "ROOM TWO",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "ROOM 3": {
+      "main": [
+        [
+          {
+            "node": "ROOM THREE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "ROOM TWO": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ROOM THREE": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        []
+      ]
+    },
+    "Send a message2": {
+      "main": [
+        []
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "ROOM 2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ROOM 1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ROOM 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ROOM ONE": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "3ea96d78-97b9-4955-adbe-372b80cfa9b5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2cc52516d913379ff028bac9575aeadb2586f220dd1ba397799dfe6b6301fd8b"
+  },
+  "nodeGroups": [],
+  "id": "L54HSndnA2ek6mag",
+  "tags": []
+}
